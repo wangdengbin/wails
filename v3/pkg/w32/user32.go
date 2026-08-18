@@ -8,6 +8,7 @@
 package w32
 
 import (
+	"strconv"
 	"fmt"
 	"runtime"
 	"syscall"
@@ -671,7 +672,11 @@ func SetWindowLong(hwnd HWND, index int, value uint32) uint32 {
 }
 
 func SetWindowLongPtr(hwnd HWND, index int, value uintptr) uintptr {
-	ret, _, _ := procSetWindowLongPtr.Call(
+	proc := procSetWindowLongPtr
+	if strconv.IntSize == 32 || proc.Find() != nil {
+		proc = procSetWindowLong
+	}
+	ret, _, _ := proc.Call(
 		uintptr(hwnd),
 		uintptr(index),
 		value)
@@ -688,7 +693,11 @@ func GetWindowLong(hwnd HWND, index int) int32 {
 }
 
 func GetWindowLongPtr(hwnd HWND, index int) uintptr {
-	ret, _, _ := procGetWindowLongPtr.Call(
+	proc := procGetWindowLongPtr
+	if strconv.IntSize == 32 || proc.Find() != nil {
+		proc = procGetWindowLong
+	}
+	ret, _, _ := proc.Call(
 		uintptr(hwnd),
 		uintptr(index))
 
