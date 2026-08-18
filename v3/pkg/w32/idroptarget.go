@@ -3,6 +3,8 @@
 package w32
 
 import (
+	"unsafe"
+
 	"github.com/wailsapp/wails/v3/internal/webview2/pkg/combridge"
 	"golang.org/x/sys/windows"
 )
@@ -24,6 +26,13 @@ func _NOP(_ uintptr) uintptr {
 }
 
 func init() {
+	// Go's Windows callback trampoline on 386 rejects by-value arguments
+	// larger than uintptr. POINT is two int32 values, so skip native file-drop
+	// vtable registration on 32-bit Windows to keep the desktop host bootable.
+	if unsafe.Sizeof(POINT{}) > unsafe.Sizeof(uintptr(0)) {
+		return
+	}
+
 	combridge.RegisterVTable[combridge.IUnknown, iDropTarget](
 		"{00000122-0000-0000-C000-000000000046}",
 		_iDropTargetDragEnter,
