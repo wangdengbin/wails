@@ -123,11 +123,12 @@ func GetAllScreens() ([]*Screen, error) {
 		}
 
 		// Get DPI for monitor
-		var dpiX, dpiY uint
-		ret = GetDPIForMonitor(hMonitor, MDT_EFFECTIVE_DPI, &dpiX, &dpiY)
-		if ret != S_OK {
-			errMessage = "GetDpiForMonitor failed"
-			return 0 // Stop enumeration
+		var dpiX, dpiY uint = 96, 96
+		if HasGetDPIForMonitorFunc() {
+			ret = GetDPIForMonitor(hMonitor, MDT_EFFECTIVE_DPI, &dpiX, &dpiY)
+			if ret != S_OK {
+				dpiX, dpiY = 96, 96
+			}
 		}
 		// Convert to scale factor
 		screen.ScaleFactor = float32(dpiX) / 96.0
